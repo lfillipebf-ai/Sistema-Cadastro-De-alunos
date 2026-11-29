@@ -25,8 +25,5 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -fsanitize=address,undefined -fno-omit-frame-pointer -I. tests/test_aluno.c aluno.c -lm -o test-aluno-sanitized
           ./test-aluno-sanitized
-      - name: Smoke test interactive application
-        run: |
-          printf '2\n0\n' | ./sistema-cadastro
-          test -f data/alunos.dat
-          rm -f data/alunos.dat
+      - name: Run end-to-end CLI tests
+        run: bash tests/test_cli.sh ./sistema-cadastro
