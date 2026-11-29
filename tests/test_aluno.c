@@ -32,8 +32,10 @@ static void testar_validacao(void) {
 
     aluno = criar_aluno(0, "Maria Silva", "maria@example.com", 8.5, 7.0);
     assert(!aluno_validar(&aluno, alunos, 1, erro, sizeof(erro)));
-    aluno = criar_aluno(102, " ", "maria@example.com", 8.5, 7.0);
-    assert(aluno_validar(&aluno, alunos, 1, erro, sizeof(erro)));
+    aluno = criar_aluno(102, "   ", "maria@example.com", 8.5, 7.0);
+    assert(!aluno_validar(&aluno, alunos, 1, erro, sizeof(erro)));
+    aluno = criar_aluno(102, "Maria Silva", "maria @example.com", 8.5, 7.0);
+    assert(!aluno_validar(&aluno, alunos, 1, erro, sizeof(erro)));
     aluno = criar_aluno(102, "Maria Silva", "email-invalido", 8.5, 7.0);
     assert(!aluno_validar(&aluno, alunos, 1, erro, sizeof(erro)));
     aluno = criar_aluno(102, "Maria Silva", "maria@example.com", 10.1, 7.0);
