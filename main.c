@@ -167,6 +167,7 @@ static void buscar_aluno(const Aluno alunos[], size_t total) {
         printf("Aluno nao encontrado.\n");
         return;
     }
+    puts("Aluno encontrado:");
     exibir_aluno(&alunos[indice]);
 }
 
