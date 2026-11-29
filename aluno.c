@@ -1,5 +1,6 @@
 #include "aluno.h"
 
+#include <ctype.h>
 #include <errno.h>
 #include <math.h>
 #include <stdint.h>
@@ -31,15 +32,31 @@ static int texto_valido(const char *texto, size_t capacidade) {
     return texto != NULL && memchr(texto, '\0', capacidade) != NULL;
 }
 
+static int texto_nao_vazio(const char *texto) {
+    while (*texto != '\0') {
+        if (!isspace((unsigned char)*texto)) {
+            return 1;
+        }
+        texto++;
+    }
+    return 0;
+}
+
 static int email_valido(const char *email) {
     const char *arroba;
     const char *ponto;
+    const char *cursor;
 
     if (email == NULL || (arroba = strchr(email, '@')) == NULL) {
         return 0;
     }
     if (arroba == email || strchr(arroba + 1, '@') != NULL) {
         return 0;
+    }
+    for (cursor = email; *cursor != '\0'; cursor++) {
+        if (isspace((unsigned char)*cursor)) {
+            return 0;
+        }
     }
     ponto = strrchr(arroba + 1, '.');
     return ponto != NULL && ponto > arroba + 1 && ponto[1] != '\0';
@@ -62,7 +79,7 @@ int aluno_validar(const Aluno *aluno, const Aluno alunos[], size_t total,
         return 0;
     }
     if (!texto_valido(aluno->nome, sizeof(aluno->nome)) ||
-        aluno->nome[0] == '\0') {
+        !texto_nao_vazio(aluno->nome)) {
         definir_erro(erro, tamanho_erro, "O nome e obrigatorio e deve caber no limite permitido.");
         return 0;
     }
