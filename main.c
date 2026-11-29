@@ -1,269 +1,240 @@
+#include "aluno.h"
+
+#include <ctype.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #ifdef _WIN32
 #include <direct.h>
+#define criar_diretorio(caminho) _mkdir(caminho)
 #else
 #include <sys/stat.h>
+#define criar_diretorio(caminho) mkdir(caminho, 0775)
 #endif
 
-#define MAX_ALUNOS 100
-#define ARQUIVO "data/alunos.dat"
+#define CAMINHO_DADOS "data/alunos.dat"
+#define TAM_LINHA 256
 
-// ========================
-// ESTRUTURA DE DADOS
-// ========================
-typedef struct {
-    int    matricula;
-    char   nome[60];
-    char   email[60];
-    float  nota1;
-    float  nota2;
-} Aluno;
+static int ler_linha(const char *prompt, char *destino, size_t capacidade) {
+    size_t tamanho;
+    int caractere;
 
-void   menu();
-void   cadastrar(Aluno alunos[], int *total);
-void   listar(Aluno alunos[], int total);
-void   buscar(Aluno alunos[], int total);
-void   remover(Aluno alunos[], int *total);
-void   salvar(Aluno alunos[], int total);
-int    carregar(Aluno alunos[]);
-float  calcularMedia(float n1, float n2);
-void   exibirAluno(Aluno a);
-void   limparBuffer();
-
-// ========================
-// FUNÇÃO PRINCIPAL
-// ========================
-int main() {
-#ifdef _WIN32
-    _mkdir("data");
-#else
-    mkdir("data", 0777);
-#endif
-    Aluno alunos[MAX_ALUNOS];
-    int total = 0;
-    int opcao;
-
-    total = carregar(alunos);
-
-    do {
-        menu();
-        printf("Escolha uma opcao: ");
-        scanf("%d", &opcao);
-        limparBuffer();
-
-        switch (opcao) {
-            case 1: cadastrar(alunos, &total); break;
-            case 2: listar(alunos, total);     break;
-            case 3: buscar(alunos, total);     break;
-            case 4: remover(alunos, &total);   break;
-            case 0:
-                salvar(alunos, total);
-                printf("\nDados salvos. Ate logo!\n");
-                break;
-            default:
-                printf("\nOpcao invalida! Tente novamente.\n");
-        }
-    } while (opcao != 0);
-
-    return 0;
-}
-
-// ========================
-// MENU
-// ========================
-void menu() {
-    printf("\n========================================\n");
-    printf("     SISTEMA DE CADASTRO DE ALUNOS      \n");
-    printf("========================================\n");
-    printf(" 1. Cadastrar novo aluno\n");
-    printf(" 2. Listar todos os alunos\n");
-    printf(" 3. Buscar aluno por matricula\n");
-    printf(" 4. Remover aluno\n");
-    printf(" 0. Sair\n");
-    printf("========================================\n");
-}
-
-// ========================
-// CADASTRAR
-// ========================
-void cadastrar(Aluno alunos[], int *total) {
-    if (*total >= MAX_ALUNOS) {
-        printf("\nCapacidade maxima atingida!\n");
-        return;
+    printf("%s", prompt);
+    if (fgets(destino, (int)capacidade, stdin) == NULL) {
+        return 0;
     }
-
-    Aluno novo;
-
-    printf("\n--- CADASTRAR ALUNO ---\n");
-    printf("Matricula: ");
-    scanf("%d", &novo.matricula);
-    limparBuffer();
-
-    // Verifica se matricula já existe
-    for (int i = 0; i < *total; i++) {
-        if (alunos[i].matricula == novo.matricula) {
-            printf("Erro: matricula %d ja cadastrada!\n", novo.matricula);
-            return;
+    tamanho = strlen(destino);
+    if (tamanho > 0 && destino[tamanho - 1] == '\n') {
+        destino[tamanho - 1] = '\0';
+    } else {
+        while ((caractere = getchar()) != '\n' && caractere != EOF) {
+        }
+        if (!feof(stdin)) {
+            printf("Entrada muito longa. Tente novamente.\n");
+            return -1;
         }
     }
-
-    printf("Nome: ");
-    fgets(novo.nome, sizeof(novo.nome), stdin);
-    novo.nome[strcspn(novo.nome, "\n")] = '\0';
-
-    printf("Email: ");
-    fgets(novo.email, sizeof(novo.email), stdin);
-    novo.email[strcspn(novo.email, "\n")] = '\0';
-
-    printf("Nota 1 (0-10): ");
-    scanf("%f", &novo.nota1);
-    printf("Nota 2 (0-10): ");
-    scanf("%f", &novo.nota2);
-    limparBuffer();
-
-    if (novo.nota1 < 0 || novo.nota1 > 10 || novo.nota2 < 0 || novo.nota2 > 10) {
-        printf("Erro: as notas devem estar entre 0 e 10.\\n");
-        return;
+    tamanho = strlen(destino);
+    while (tamanho > 0 && isspace((unsigned char)destino[tamanho - 1])) {
+        destino[--tamanho] = '\0';
     }
-
-    alunos[*total] = novo;
-    (*total)++;
-
-    printf("\nAluno cadastrado com sucesso!\n");
-    printf("Media calculada: %.1f\n", calcularMedia(novo.nota1, novo.nota2));
+    while (*destino != '\0' && isspace((unsigned char)*destino)) {
+        memmove(destino, destino + 1, strlen(destino));
+    }
+    return 1;
 }
 
-// ========================
-// LISTAR
-// ========================
-void listar(Aluno alunos[], int total) {
-    printf("\n--- LISTA DE ALUNOS (%d cadastrado(s)) ---\n", total);
+static int ler_inteiro(const char *prompt, int *valor) {
+    char linha[TAM_LINHA];
+    char *fim;
+    long numero;
+    int resultado = ler_linha(prompt, linha, sizeof(linha));
 
+    if (resultado <= 0) {
+        return resultado;
+    }
+    errno = 0;
+    numero = strtol(linha, &fim, 10);
+    while (isspace((unsigned char)*fim)) {
+        fim++;
+    }
+    if (linha[0] == '\0' || *fim != '\0' || errno == ERANGE ||
+        numero < -2147483647L - 1L || numero > 2147483647L) {
+        printf("Digite um numero inteiro valido.\n");
+        return -1;
+    }
+    *valor = (int)numero;
+    return 1;
+}
+
+static int ler_nota(const char *prompt, double *valor) {
+    char linha[TAM_LINHA];
+    char *fim;
+    double numero;
+    int resultado = ler_linha(prompt, linha, sizeof(linha));
+
+    if (resultado <= 0) {
+        return resultado;
+    }
+    errno = 0;
+    numero = strtod(linha, &fim);
+    while (isspace((unsigned char)*fim)) {
+        fim++;
+    }
+    if (linha[0] == '\0' || *fim != '\0' || errno == ERANGE ||
+        numero < 0.0 || numero > 10.0) {
+        printf("Digite uma nota valida entre 0 e 10 (use ponto decimal).\n");
+        return -1;
+    }
+    *valor = numero;
+    return 1;
+}
+
+static void exibir_aluno(const Aluno *aluno) {
+    double media = calcular_media(aluno->nota1, aluno->nota2);
+
+    printf("\nMatricula : %d\n", aluno->matricula);
+    printf("Nome      : %s\n", aluno->nome);
+    printf("Email     : %s\n", aluno->email);
+    printf("Nota 1    : %.2f\n", aluno->nota1);
+    printf("Nota 2    : %.2f\n", aluno->nota2);
+    printf("Media     : %.2f\n", media);
+    printf("Situacao  : %s\n", media >= 6.0 ? "APROVADO" : "REPROVADO");
+}
+
+static void listar_alunos(const Aluno alunos[], size_t total) {
+    size_t i;
+
+    printf("\n--- ALUNOS CADASTRADOS: %zu ---\n", total);
     if (total == 0) {
-        printf("Nenhum aluno cadastrado ainda.\n");
+        printf("Nenhum aluno cadastrado.\n");
         return;
     }
-
-    printf("%-10s %-30s %-25s %6s %6s %7s %s\n",
-           "Matricula", "Nome", "Email", "Nota1", "Nota2", "Media", "Situacao");
-    printf("-----------------------------------------------------------------------------------------------\n");
-
-    for (int i = 0; i < total; i++) {
-        float media = calcularMedia(alunos[i].nota1, alunos[i].nota2);
-        printf("%-10d %-30s %-25s %6.1f %6.1f %7.1f %s\n",
-               alunos[i].matricula,
-               alunos[i].nome,
-               alunos[i].email,
-               alunos[i].nota1,
-               alunos[i].nota2,
-               media,
+    printf("%-10s %-28s %-32s %7s %7s %7s %s\n",
+           "Matricula", "Nome", "Email", "Nota 1", "Nota 2", "Media", "Situacao");
+    for (i = 0; i < total; i++) {
+        double media = calcular_media(alunos[i].nota1, alunos[i].nota2);
+        printf("%-10d %-28.28s %-32.32s %7.2f %7.2f %7.2f %s\n",
+               alunos[i].matricula, alunos[i].nome, alunos[i].email,
+               alunos[i].nota1, alunos[i].nota2, media,
                media >= 6.0 ? "APROVADO" : "REPROVADO");
     }
 }
 
-// ========================
-// BUSCAR
-// ========================
-void buscar(Aluno alunos[], int total) {
-    int mat;
-    printf("\n--- BUSCAR ALUNO ---\n");
-    printf("Digite a matricula: ");
-    scanf("%d", &mat);
-    limparBuffer();
+static void cadastrar_aluno(Aluno alunos[], size_t *total) {
+    Aluno novo = {0};
+    char erro[160];
+    int resultado;
 
-    for (int i = 0; i < total; i++) {
-        if (alunos[i].matricula == mat) {
-            printf("\nAluno encontrado:\n");
-            exibirAluno(alunos[i]);
-            return;
-        }
-    }
-    printf("Aluno com matricula %d nao encontrado.\n", mat);
-}
-
-// ========================
-// REMOVER
-// ========================
-void remover(Aluno alunos[], int *total) {
-    int mat;
-    printf("\n--- REMOVER ALUNO ---\n");
-    printf("Digite a matricula: ");
-    scanf("%d", &mat);
-    limparBuffer();
-
-    for (int i = 0; i < *total; i++) {
-        if (alunos[i].matricula == mat) {
-            printf("Removendo: %s\n", alunos[i].nome);
-            // Desloca os elementos para preencher o buraco
-            for (int j = i; j < *total - 1; j++) {
-                alunos[j] = alunos[j + 1];
-            }
-            (*total)--;
-            printf("Aluno removido com sucesso!\n");
-            return;
-        }
-    }
-    printf("Aluno com matricula %d nao encontrado.\n", mat);
-}
-
-// ========================
-// SALVAR EM ARQUIVO
-// ========================
-void salvar(Aluno alunos[], int total) {
-    FILE *arq = fopen(ARQUIVO, "wb");
-    if (!arq) {
-        printf("Erro ao salvar arquivo!\n");
+    if (*total >= MAX_ALUNOS) {
+        printf("\nLimite de %d alunos atingido.\n", MAX_ALUNOS);
         return;
     }
-    fwrite(&total, sizeof(int), 1, arq);
-    fwrite(alunos, sizeof(Aluno), total, arq);
-    fclose(arq);
+    printf("\n--- CADASTRAR ALUNO ---\n");
+    resultado = ler_inteiro("Matricula: ", &novo.matricula);
+    if (resultado <= 0) return;
+    resultado = ler_linha("Nome: ", novo.nome, sizeof(novo.nome));
+    if (resultado <= 0) return;
+    resultado = ler_linha("Email: ", novo.email, sizeof(novo.email));
+    if (resultado <= 0) return;
+    resultado = ler_nota("Nota 1 (0-10): ", &novo.nota1);
+    if (resultado <= 0) return;
+    resultado = ler_nota("Nota 2 (0-10): ", &novo.nota2);
+    if (resultado <= 0) return;
+
+    if (!aluno_validar(&novo, alunos, *total, erro, sizeof(erro))) {
+        printf("Cadastro nao realizado: %s\n", erro);
+        return;
+    }
+    alunos[*total] = novo;
+    (*total)++;
+    printf("Aluno cadastrado. Media: %.2f | Situacao: %s\n",
+           calcular_media(novo.nota1, novo.nota2),
+           calcular_media(novo.nota1, novo.nota2) >= 6.0 ? "APROVADO" : "REPROVADO");
 }
 
-// ========================
-// CARREGAR DE ARQUIVO
-// ========================
-int carregar(Aluno alunos[]) {
-    FILE *arq = fopen(ARQUIVO, "rb");
-    if (!arq) return 0; // Arquivo ainda nao existe
+static void buscar_aluno(const Aluno alunos[], size_t total) {
+    int matricula;
+    int resultado = ler_inteiro("\nMatricula para busca: ", &matricula);
+    int indice;
 
-    int total = 0;
-    if (fread(&total, sizeof(int), 1, arq) != 1 || total < 0 || total > MAX_ALUNOS) {
-        fclose(arq);
-        return 0;
+    if (resultado <= 0) return;
+    indice = aluno_buscar_indice(alunos, total, matricula);
+    if (indice < 0) {
+        printf("Aluno nao encontrado.\n");
+        return;
+    }
+    exibir_aluno(&alunos[indice]);
+}
+
+static void remover_aluno(Aluno alunos[], size_t *total) {
+    int matricula;
+    int resultado = ler_inteiro("\nMatricula para remocao: ", &matricula);
+
+    if (resultado <= 0) return;
+    if (aluno_remover(alunos, total, matricula)) {
+        printf("Aluno removido com sucesso.\n");
+    } else {
+        printf("Aluno nao encontrado.\n");
+    }
+}
+
+static void exibir_menu(void) {
+    puts("\n==============================================");
+    puts("          SISTEMA DE CADASTRO DE ALUNOS");
+    puts("==============================================");
+    puts(" 1. Cadastrar aluno");
+    puts(" 2. Listar alunos");
+    puts(" 3. Buscar por matricula");
+    puts(" 4. Remover aluno");
+    puts(" 0. Salvar e sair");
+    puts("==============================================");
+}
+
+int main(void) {
+    Aluno alunos[MAX_ALUNOS] = {0};
+    size_t total = 0;
+    char erro[160];
+    int opcao;
+    int resultado;
+
+    if (criar_diretorio("data") != 0) {
+        /* O diretorio pode ja existir; a abertura do arquivo confirma o uso. */
+    }
+    if (!carregar_alunos(CAMINHO_DADOS, alunos, &total, erro, sizeof(erro))) {
+        fprintf(stderr, "Nao foi possivel carregar os dados: %s\n", erro);
+        return EXIT_FAILURE;
+    }
+    if (total > 0) {
+        printf("%zu aluno(s) carregado(s).\n", total);
     }
 
-    if (fread(alunos, sizeof(Aluno), total, arq) != (size_t)total) {
-        fclose(arq);
-        return 0;
+    for (;;) {
+        exibir_menu();
+        resultado = ler_inteiro("Escolha uma opcao: ", &opcao);
+        if (resultado == 0) {
+            puts("\nEntrada encerrada. Salvando os dados...");
+            opcao = 0;
+        } else if (resultado < 0) {
+            continue;
+        }
+
+        switch (opcao) {
+            case 1: cadastrar_aluno(alunos, &total); break;
+            case 2: listar_alunos(alunos, total); break;
+            case 3: buscar_aluno(alunos, total); break;
+            case 4: remover_aluno(alunos, &total); break;
+            case 0:
+                if (!salvar_alunos(CAMINHO_DADOS, alunos, total, erro, sizeof(erro))) {
+                    fprintf(stderr, "Erro ao salvar: %s\n", erro);
+                    return EXIT_FAILURE;
+                }
+                puts("Dados salvos com sucesso. Ate logo!");
+                return EXIT_SUCCESS;
+            default:
+                puts("Opcao invalida. Escolha uma opcao do menu.");
+        }
     }
-    fclose(arq);
-
-    printf("(%d aluno(s) carregado(s) do arquivo)\n", total);
-    return total;
-}
-
-// ========================
-// AUXILIARES
-// ========================
-float calcularMedia(float n1, float n2) {
-    return (n1 + n2) / 2.0;
-}
-
-void exibirAluno(Aluno a) {
-    float media = calcularMedia(a.nota1, a.nota2);
-    printf("  Matricula : %d\n", a.matricula);
-    printf("  Nome      : %s\n", a.nome);
-    printf("  Email     : %s\n", a.email);
-    printf("  Nota 1    : %.1f\n", a.nota1);
-    printf("  Nota 2    : %.1f\n", a.nota2);
-    printf("  Media     : %.1f\n", media);
-    printf("  Situacao  : %s\n", media >= 6.0 ? "APROVADO" : "REPROVADO");
-}
-
-void limparBuffer() {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF);
 }

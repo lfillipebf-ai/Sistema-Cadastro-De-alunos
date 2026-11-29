@@ -1,13 +1,32 @@
-name: CI
+name: C CI
 
 on:
   push:
+    branches: [main, "feat/**"]
   pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Build C
-        run: gcc -Wall -Wextra -std=c11 -o sistema-cadastro main.c
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install GCC and Make
+        run: sudo apt-get update && sudo apt-get install -y build-essential
+      - name: Compile application with strict warnings
+        run: make clean all
+      - name: Run unit tests
+        run: make test
+      - name: Run tests with AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -fsanitize=address,undefined -fno-omit-frame-pointer -I. tests/test_aluno.c aluno.c -lm -o test-aluno-sanitized
+          ./test-aluno-sanitized
+      - name: Smoke test interactive application
+        run: |
+          printf '2\n0\n' | ./sistema-cadastro
+          test -f data/alunos.dat
+          rm -f data/alunos.dat
