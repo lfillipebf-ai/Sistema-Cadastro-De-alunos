@@ -30,9 +30,10 @@ static int ler_linha(const char *prompt, char *destino, size_t capacidade) {
     if (tamanho > 0 && destino[tamanho - 1] == '\n') {
         destino[tamanho - 1] = '\0';
     } else {
-        while ((caractere = getchar()) != '\n' && caractere != EOF) {
-        }
-        if (!feof(stdin)) {
+        caractere = getchar();
+        if (caractere != '\n' && caractere != EOF) {
+            while ((caractere = getchar()) != '\n' && caractere != EOF) {
+            }
             printf("Entrada muito longa. Tente novamente.\n");
             return -1;
         }
