@@ -1,0 +1,11 @@
+# Compiled binaries and object files
+*.o
+sistema-cadastro
+test-aluno
+test-aluno-sanitized
+
+# Runtime data and temporary files
+data/*.dat
+data/*.tmp
+alunos_teste.dat
+alunos_teste.dat.tmp

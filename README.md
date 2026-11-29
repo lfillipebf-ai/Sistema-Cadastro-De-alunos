@@ -1,82 +1,127 @@
-# 📚 Sistema de Cadastro de Alunos em C
+# Sistema de Cadastro de Alunos
 
-Sistema de gerenciamento de alunos desenvolvido em linguagem C, com persistência de dados em arquivo binário.
+Aplicacao de terminal em C para cadastrar e gerenciar alunos, calcular medias e persistir os registros em arquivo local. Projeto academico desenvolvido para demonstrar fundamentos de C, structs, vetores, modularizacao, validacao de entrada, manipulacao de arquivos e testes automatizados.
 
-## 📋 Funcionalidades
+## Funcionalidades
 
-- ✅ Cadastrar alunos (matrícula, nome, email, notas)
-- ✅ Listar todos os alunos com média e situação
-- ✅ Buscar aluno por matrícula
-- ✅ Remover aluno
-- ✅ Salvar e carregar dados automaticamente em arquivo binário
+- Cadastro de alunos com matricula, nome, email e duas notas.
+- Listagem tabular com media e situacao (aprovado a partir de 6,0).
+- Busca por matricula.
+- Remocao com reorganizacao do vetor.
+- Persistencia automatica ao sair e recuperacao ao iniciar.
+- Limite explicito de 100 registros.
+- Validacao de matricula positiva e unica, nome, email e notas entre 0 e 10.
+- Protecao contra entradas numericas invalidas, valores nao finitos e linhas maiores que os campos.
+- Gravacao em arquivo temporario e substituicao do arquivo final para reduzir o risco de perder dados durante a escrita.
+- Deteccao de arquivo ausente, incompleto, corrompido, de versao desconhecida ou com registros invalidos.
 
-## 🛠️ Tecnologias
+## Tecnologias e conceitos
 
-- Linguagem C (padrão C11)
-- GCC (compilador)
-- Manipulação de arquivos binários (`fread` / `fwrite`)
-- Estruturas de dados com `struct`
+- C11 e GCC
+- `struct`, vetores, ponteiros e funcoes
+- Separacao entre interface de terminal (`main.c`) e regras/persistencia (`aluno.c`)
+- Arquivos binarios (`fread` e `fwrite`) com assinatura e versao
+- Makefile
+- Testes automatizados com assert
+- GitHub Actions, AddressSanitizer e UndefinedBehaviorSanitizer
 
-## 🚀 Como rodar
+## Requisitos
 
-### Pré-requisitos
-- GCC instalado ([MinGW](https://www.mingw-w64.org/) no Windows ou `sudo apt install gcc` no Linux)
+- GCC compativel com C11
+- GNU Make
 
-### Compilar e executar
+No Windows, instale uma distribuicao MinGW-w64 que inclua GCC e Make. No Ubuntu/Debian:
 
-```bash
-# Clonar o repositório
+~~~bash
+sudo apt update
+sudo apt install build-essential
+~~~
+
+## Compilar e executar
+
+Clone o repositorio:
+
+~~~bash
 git clone https://github.com/lfillipebf-ai/Sistema-Cadastro-De-alunos.git
 cd Sistema-Cadastro-De-alunos
+~~~
 
-# Compilar
+Compile:
+
+~~~bash
 make
+~~~
 
-# Executar
+Execute:
+
+~~~bash
 ./sistema-cadastro
-```
+~~~
 
-### Ou manualmente:
-```bash
-gcc -Wall -std=c11 main.c -o sistema-cadastro
-./sistema-cadastro
-```
+No Windows com MinGW, o executavel gerado sera `sistema-cadastro.exe`; execute-o pelo terminal com:
 
-## 📁 Estrutura do projeto
+~~~powershell
+.\sistema-cadastro.exe
+~~~
 
-```
-sistema-cadastro/
-├── main.c            # Código fonte principal
+Tambem e possivel compilar sem Make:
+
+~~~bash
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 main.c aluno.c -o sistema-cadastro
+~~~
+
+## Testes
+
+Execute todos os testes de unidade:
+
+~~~bash
+make test
+~~~
+
+Os testes cobrem calculo de media; matricula positiva e duplicidade; nome composto apenas por espacos; formato basico de email; notas fora do intervalo e valores nao finitos; busca e remocao; gravacao, leitura, arquivo inexistente e deteccao de arquivo corrompido.
+
+A integracao continua compila com avisos tratados como erros, executa a suite de unidade e repete os testes com AddressSanitizer e UndefinedBehaviorSanitizer. Os testes end-to-end percorrem cadastro, listagem, busca, remocao, persistencia entre execucoes, entradas invalidas, notas nao finitas e campos preenchidos exatamente ate o limite permitido.
+
+## Persistencia dos dados
+
+Os registros sao armazenados em `data/alunos.dat`, criado automaticamente. O arquivo e binario e possui assinatura e numero de versao para detectar formatos desconhecidos ou corrompidos. Os dados sao escritos primeiro em um arquivo temporario e depois substituem o arquivo anterior.
+
+O formato binario e destinado a execucao local com a mesma compilacao/arquitetura; nao e um formato de intercambio entre sistemas diferentes. O arquivo de dados fica fora do Git por meio do `.gitignore`.
+
+Para iniciar com uma base vazia, feche a aplicacao e apague `data/alunos.dat`.
+
+## Estrutura do projeto
+
+~~~text
+Sistema-Cadastro-De-alunos/
+├── .github/workflows/ci.yml
 ├── data/
-│   └── alunos.dat    # Arquivo de dados (gerado automaticamente)
+│   └── .gitkeep
+├── tests/
+│   └── test_aluno.c
+├── aluno.c
+├── aluno.h
+├── main.c
 ├── Makefile
+├── .gitignore
 └── README.md
-```
+~~~
 
-## 📸 Preview
+## Regras de negocio
 
-```
-========================================
-     SISTEMA DE CADASTRO DE ALUNOS      
-========================================
- 1. Cadastrar novo aluno
- 2. Listar todos os alunos
- 3. Buscar aluno por matricula
- 4. Remover aluno
- 0. Sair
-========================================
-```
+- Matricula deve ser positiva e nao pode se repetir.
+- Nome e email sao obrigatorios; o email passa por uma validacao basica de formato.
+- Cada nota deve ser um numero finito entre 0 e 10.
+- A media aritmetica e calculada com duas notas.
+- Media maior ou igual a 6,0 significa aprovado; abaixo disso, reprovado.
+- O sistema aceita ate 100 alunos.
 
-## 📖 O que aprendi com esse projeto
+## Escopo
 
-- Uso de `struct` para modelar entidades do mundo real
-- Persistência de dados com leitura e escrita em arquivos binários (`fread`/`fwrite`)
-- Organização de código com funções e protótipos em C
-- Gerenciamento de arrays e manipulação de strings
-- Uso de Makefile para automatizar compilação
+Este e um projeto educacional de terminal. Nao possui banco de dados, interface grafica, autenticacao, multiplos usuarios ou edicao de cadastro. A persistencia binaria atende ao escopo local e nao substitui um banco de dados para uso concorrente ou distribuido.
 
-## 👨‍💻 Autor
+## Autor
 
-**Luis Fillipe Backer Faria** — Estudante de Sistemas de Informação - UniLaSalle Rio de Janeiro  
-📧 lfillipebf@gmail.com  
-🔗 linkedin.com/in/luis-fillipe-backer-faria-bb8101303
+**Luis Fillipe Backer Faria**  
+Estudante de Sistemas de Informacao — UniLaSalle RJ  
+[GitHub](https://github.com/lfillipebf-ai) · [LinkedIn](https://www.linkedin.com/in/luis-fillipe-backer-faria-bb8101303/)
