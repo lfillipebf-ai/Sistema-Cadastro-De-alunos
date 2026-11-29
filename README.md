@@ -80,7 +80,7 @@ make test
 
 Os testes cobrem calculo de media; matricula positiva e duplicidade; nome composto apenas por espacos; formato basico de email; notas fora do intervalo e valores nao finitos; busca e remocao; gravacao, leitura, arquivo inexistente e deteccao de arquivo corrompido.
 
-A integracao continua compila com avisos tratados como erros, executa a suite e repete os testes com AddressSanitizer e UndefinedBehaviorSanitizer. Tambem executa um teste de inicializacao e encerramento da aplicacao.
+A integracao continua compila com avisos tratados como erros, executa a suite de unidade e repete os testes com AddressSanitizer e UndefinedBehaviorSanitizer. Os testes end-to-end percorrem cadastro, listagem, busca, remocao, persistencia entre execucoes, entradas invalidas, notas nao finitas e campos preenchidos exatamente ate o limite permitido.
 
 ## Persistencia dos dados
 
