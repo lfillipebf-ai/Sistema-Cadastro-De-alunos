@@ -2,6 +2,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -84,7 +85,7 @@ static int ler_nota(const char *prompt, double *valor) {
         fim++;
     }
     if (linha[0] == '\0' || *fim != '\0' || errno == ERANGE ||
-        numero < 0.0 || numero > 10.0) {
+        !isfinite(numero) || numero < 0.0 || numero > 10.0) {
         printf("Digite uma nota valida entre 0 e 10 (use ponto decimal).\n");
         return -1;
     }
