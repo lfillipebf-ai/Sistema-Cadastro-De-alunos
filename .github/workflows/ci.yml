@@ -26,4 +26,4 @@ jobs:
           gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -fsanitize=address,undefined -fno-omit-frame-pointer -I. tests/test_aluno.c aluno.c -lm -o test-aluno-sanitized
           ./test-aluno-sanitized
       - name: Run end-to-end CLI tests
-        run: bash tests/test_cli.sh ./sistema-cadastro
+        run: make test-e2e
