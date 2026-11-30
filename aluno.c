@@ -70,6 +70,10 @@ int aluno_validar(const Aluno *aluno, const Aluno alunos[], size_t total,
                   char *erro, size_t tamanho_erro) {
     size_t i;
 
+    if (total > MAX_ALUNOS) {
+        definir_erro(erro, tamanho_erro, "Quantidade de alunos invalida.");
+        return 0;
+    }
     if (aluno == NULL) {
         definir_erro(erro, tamanho_erro, "Aluno invalido.");
         return 0;
@@ -113,7 +117,7 @@ int aluno_validar(const Aluno *aluno, const Aluno alunos[], size_t total,
 int aluno_buscar_indice(const Aluno alunos[], size_t total, int matricula) {
     size_t i;
 
-    if (alunos == NULL || matricula <= 0) {
+    if (alunos == NULL || total > MAX_ALUNOS || matricula <= 0) {
         return -1;
     }
     for (i = 0; i < total; i++) {
@@ -128,7 +132,7 @@ int aluno_remover(Aluno alunos[], size_t *total, int matricula) {
     int indice;
     size_t i;
 
-    if (alunos == NULL || total == NULL) {
+    if (alunos == NULL || total == NULL || *total > MAX_ALUNOS) {
         return 0;
     }
     indice = aluno_buscar_indice(alunos, *total, matricula);
