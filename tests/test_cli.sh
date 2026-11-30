@@ -25,4 +25,22 @@ grep -q "Bruno Lima" <<<"$OUTPUT"
 OUTPUT="$(printf '1\n-1\nNome Invalido\ninvalido@example.com\n8\n8\n0\n' | "$APP")"
 grep -q "Cadastro nao realizado" <<<"$OUTPUT"
 
-echo "Teste de fluxo completo da aplicacao passou."
+MAX_NAME="$(printf '%59s' '' | tr ' ' 'A')"
+MAX_EMAIL="$(printf '%87s' '' | tr ' ' 'a')@example.com"
+[[ ${#MAX_NAME} -eq 59 ]]
+[[ ${#MAX_EMAIL} -eq 99 ]]
+OUTPUT="$(printf '1\n3003\n%s\n%s\n10\n10\n0\n' "$MAX_NAME" "$MAX_EMAIL" | "$APP")"
+grep -q "Aluno cadastrado" <<<"$OUTPUT"
+
+LONG_NAME="$(printf '%60s' '' | tr ' ' 'B')"
+OUTPUT="$(printf '1\n3004\n%s\n0\n' "$LONG_NAME" | "$APP")"
+grep -q "Entrada muito longa" <<<"$OUTPUT"
+if grep -q "Aluno cadastrado" <<<"$OUTPUT"; then
+  echo "Campo acima do limite foi aceito indevidamente."
+  exit 1
+fi
+
+OUTPUT="$(printf '1\n3005\nAluno Nan\nnan@example.com\nnan\n0\n' | "$APP")"
+grep -q "Digite uma nota valida" <<<"$OUTPUT"
+
+echo "Testes end-to-end da aplicacao passaram."

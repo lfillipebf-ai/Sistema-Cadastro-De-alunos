@@ -44,6 +44,18 @@ static void testar_validacao(void) {
     assert(!aluno_validar(&aluno, alunos, 1, erro, sizeof(erro)));
 }
 
+static void testar_limites_da_lista(void) {
+    Aluno alunos[MAX_ALUNOS] = {0};
+    Aluno aluno = criar_aluno(1, "Ana Silva", "ana@example.com", 8.0, 9.0);
+    char erro[160];
+    size_t total = MAX_ALUNOS + 1;
+
+    assert(!aluno_validar(&aluno, alunos, MAX_ALUNOS + 1, erro, sizeof(erro)));
+    assert(aluno_buscar_indice(alunos, MAX_ALUNOS + 1, 1) == -1);
+    assert(!aluno_remover(alunos, &total, 1));
+    assert(total == MAX_ALUNOS + 1);
+}
+
 static void testar_busca_e_remocao(void) {
     Aluno alunos[3] = {
         {1, "Ana", "ana@example.com", 8.0, 9.0},
@@ -96,6 +108,7 @@ static void testar_persistencia(void) {
 int main(void) {
     testar_media();
     testar_validacao();
+    testar_limites_da_lista();
     testar_busca_e_remocao();
     testar_persistencia();
     puts("Todos os testes de unidade passaram.");
