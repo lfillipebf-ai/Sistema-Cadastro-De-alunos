@@ -6,7 +6,7 @@ TEST = test-aluno
 SOURCES = main.c aluno.c
 OBJECTS = $(SOURCES:.c=.o)
 
-.PHONY: all run test clean
+.PHONY: all run test test-e2e test-all clean
 
 all: $(APP)
 
@@ -27,6 +27,11 @@ run: $(APP)
 
 test: $(TEST)
 	./$(TEST)
+
+test-e2e: $(APP)
+	bash tests/test_cli.sh ./$(APP)
+
+test-all: test test-e2e
 
 clean:
 	$(RM) $(APP) $(TEST) main.o aluno.o alunos_teste.dat alunos_teste.dat.tmp
