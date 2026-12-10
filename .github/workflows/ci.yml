@@ -9,21 +9,32 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: c-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
+    name: Build and test (${{ matrix.compiler }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      CC: ${{ matrix.compiler }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Install GCC and Make
-        run: sudo apt-get update && sudo apt-get install -y build-essential
+      - name: Install compilers and Make
+        run: sudo apt-get update && sudo apt-get install -y build-essential clang
       - name: Compile application with strict warnings
         run: make clean all
-      - name: Run unit tests
-        run: make test
+      - name: Run unit and end-to-end tests
+        run: make test-all
       - name: Run tests with AddressSanitizer and UndefinedBehaviorSanitizer
+        if: matrix.compiler == 'gcc'
         run: |
           gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -fsanitize=address,undefined -fno-omit-frame-pointer -I. tests/test_aluno.c aluno.c -lm -o test-aluno-sanitized
           ./test-aluno-sanitized
-      - name: Run end-to-end CLI tests
-        run: make test-e2e
