@@ -2,6 +2,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -63,7 +64,7 @@ static int ler_inteiro(const char *prompt, int *valor) {
         fim++;
     }
     if (linha[0] == '\0' || *fim != '\0' || errno == ERANGE ||
-        numero < -2147483647L - 1L || numero > 2147483647L) {
+        numero < INT_MIN || numero > INT_MAX) {
         printf("Digite um numero inteiro valido.\n");
         return -1;
     }
