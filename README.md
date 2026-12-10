@@ -148,7 +148,7 @@ Para iniciar com uma base vazia, feche a aplicação e apague data/alunos.dat.
 
 **Luis Fillipe Backer Faria**  
 Estudante de Sistemas de Informação — UniLaSalle RJ  
-[GitHub](https://github.com/lfillipebf-ai) · [LinkedIn](https://www.linkedin.com/in/luis-fillipe-backer-faria-bb8101303/)
+[GitHub](https://github.com/lfillipebf-ai) · [LinkedIn](https://www.linkedin.com/in/luis-fillipe-backer-faria/)
 
 
 A suíte automatizada é executada em cada atualização da branch principal e em pull requests direcionados a ela.
