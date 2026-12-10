@@ -140,6 +140,10 @@ static void testar_persistencia(void) {
     assert(fabs(carregados[0].nota2 - 9.0) < 0.000001);
 
     assert(!salvar_alunos(caminho, originais, MAX_ALUNOS + 1, erro, sizeof(erro)));
+    {
+        Aluno invalido = criar_aluno(30, "Carla", "carla@example.com", NAN, 8.0);
+        assert(!salvar_alunos(caminho, &invalido, 1, erro, sizeof(erro)));
+    }
     assert(carregar_alunos(caminho, carregados, &total, erro, sizeof(erro)));
     assert(total == 2);
 
