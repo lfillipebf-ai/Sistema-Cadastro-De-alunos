@@ -152,3 +152,5 @@ Estudante de Sistemas de Informação — UniLaSalle RJ
 
 
 A suíte automatizada é executada em cada atualização da branch principal e em pull requests direcionados a ela.
+
+A leitura de inteiros respeita os limites definidos pela implementação por meio de INT_MIN e INT_MAX, evitando assumir uma largura fixa para o tipo int.
