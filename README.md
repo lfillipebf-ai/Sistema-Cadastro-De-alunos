@@ -1,6 +1,8 @@
 # Sistema de Cadastro de Alunos
 
-Aplicação de terminal em C para cadastrar e gerenciar alunos, calcular médias e persistir registros em arquivo local. Projeto acadêmico que demonstra fundamentos de C, structs, vetores, modularização, validação de entradas, manipulação de arquivos e testes automatizados.
+[![C CI](https://github.com/lfillipebf-ai/Sistema-Cadastro-De-alunos/actions/workflows/ci.yml/badge.svg)](https://github.com/lfillipebf-ai/Sistema-Cadastro-De-alunos/actions/workflows/ci.yml)
+
+Aplicação de terminal desenvolvida em **C11** para cadastrar e gerenciar alunos, calcular médias e persistir registros em arquivo local. O projeto demonstra fundamentos importantes da linguagem C em uma aplicação completa: structs, vetores, ponteiros, funções, modularização, validação de entradas, manipulação de arquivos e testes automatizados.
 
 ## Funcionalidades
 
@@ -11,26 +13,27 @@ Aplicação de terminal em C para cadastrar e gerenciar alunos, calcular médias
 - Persistência automática ao sair e recuperação ao iniciar.
 - Limite explícito de 100 registros.
 - Validação de matrícula positiva e única, nome, e-mail e notas entre 0 e 10.
-- Proteção contra entradas numéricas inválidas, valores não finitos e linhas maiores que os campos.
+- Proteção contra entradas numéricas inválidas, valores não finitos e campos acima do limite.
 - Gravação em arquivo temporário e substituição do arquivo final para reduzir o risco de perda de dados durante a escrita.
-- Detecção de arquivo ausente, incompleto, corrompido, de versão desconhecida ou com registros inválidos.
+- Detecção de arquivo ausente, incompleto, corrompido, de versão desconhecida, com bytes extras ou com registros inválidos.
 
 ## Tecnologias e conceitos
 
-- C11 e GCC
-- `struct`, vetores, ponteiros e funções
-- Separação entre interface de terminal (`main.c`) e regras/persistência (`aluno.c`)
-- Arquivos binários (`fread` e `fwrite`) com assinatura e versão
+- Linguagem C11, GCC e Clang
+- structs, vetores, ponteiros e funções
+- Separação entre interface de terminal (main.c) e regras de negócio/persistência (aluno.c)
+- Arquivos binários com assinatura, versão e validação dos registros
 - GNU Make
 - Testes unitários e end-to-end
 - GitHub Actions, AddressSanitizer e UndefinedBehaviorSanitizer
 
 ## Requisitos
 
-- GCC compatível com C11
+- Compilador compatível com C11 (GCC ou Clang)
 - GNU Make
+- Bash para executar os testes end-to-end
 
-No Windows, instale uma distribuição MinGW-w64 que inclua GCC e Make. No Ubuntu/Debian:
+No Windows, instale uma distribuição MinGW-w64 que inclua GCC e Make. Para compilar e executar a aplicação, não é necessário Bash. No Ubuntu/Debian:
 
 ```bash
 sudo apt update
@@ -52,13 +55,13 @@ Compile:
 make
 ```
 
-Execute:
+Execute no Linux:
 
 ```bash
 ./sistema-cadastro
 ```
 
-No Windows com MinGW, o executável gerado será `sistema-cadastro.exe`; execute-o pelo terminal:
+No Windows com MinGW, o executável gerado será sistema-cadastro.exe:
 
 ```powershell
 .\sistema-cadastro.exe
@@ -84,25 +87,17 @@ Execute os testes end-to-end da interface de terminal:
 make test-e2e
 ```
 
-Para executar ambos:
+Execute a suíte completa:
 
 ```bash
 make test-all
 ```
 
-A suíte unitária cobre cálculo de média; matrícula positiva e duplicidade; nomes vazios; formato básico de e-mail; notas fora do intervalo e valores não finitos; busca, remoção e limites da lista; gravação, leitura, arquivo inexistente e detecção de arquivo corrompido.
+A suíte unitária cobre cálculo de média, validação de dados, limites da coleção, busca, remoção, ponteiros inválidos, persistência, arquivo truncado, versão desconhecida, quantidade inválida, bytes extras e registros duplicados ou inválidos.
 
-Os testes end-to-end percorrem cadastro, listagem, busca, remoção, persistência entre execuções, entradas inválidas, valores não finitos e campos preenchidos exatamente até o limite permitido, além de rejeitar campos maiores que o limite.
+Os testes end-to-end percorrem cadastro, listagem, busca, remoção, persistência entre execuções, matrícula duplicada, opções e entradas inválidas, valores não finitos e campos preenchidos até o limite permitido. Também verificam a rejeição de campos maiores que o limite.
 
-A integração contínua compila com avisos tratados como erros, executa os testes unitários, repete a suíte com AddressSanitizer e UndefinedBehaviorSanitizer e executa os testes end-to-end.
-
-## Persistência dos dados
-
-Os registros são armazenados em `data/alunos.dat`, criado automaticamente. O arquivo binário possui assinatura e número de versão para detectar formatos desconhecidos ou corrompidos. Os dados são escritos primeiro em um arquivo temporário e depois substituem o arquivo anterior.
-
-O formato binário é destinado à execução local com a mesma compilação e arquitetura; não é um formato de intercâmbio entre sistemas diferentes. O arquivo de dados fica fora do Git por meio do `.gitignore`.
-
-Para iniciar com uma base vazia, feche a aplicação e apague `data/alunos.dat`.
+A integração contínua compila com avisos tratados como erros usando GCC e Clang, executa os testes unitários e end-to-end e, com GCC, repete os testes unitários usando AddressSanitizer e UndefinedBehaviorSanitizer.
 
 ## Estrutura do projeto
 
@@ -122,18 +117,32 @@ Sistema-Cadastro-De-alunos/
 └── README.md
 ```
 
+## Organização do código
+
+- aluno.h: define a estrutura Aluno, constantes e contratos das funções.
+- aluno.c: concentra validações, cálculo de média, busca, remoção e persistência.
+- main.c: implementa o menu, leitura segura das entradas e interação com o usuário.
+- tests/test_aluno.c: testa as regras de negócio e a persistência.
+- tests/test_cli.sh: valida os fluxos completos pela interface de terminal.
+
 ## Regras de negócio
 
 - Matrícula deve ser positiva e não pode se repetir.
-- Nome e e-mail são obrigatórios; o e-mail passa por uma validação básica de formato.
+- Nome e e-mail são obrigatórios; o e-mail passa por uma validação básica de formato, sem pretender implementar toda a especificação de e-mail.
 - Cada nota deve ser um número finito entre 0 e 10.
 - A média aritmética é calculada com duas notas.
 - Média maior ou igual a 6,0 significa aprovado; abaixo disso, reprovado.
 - O sistema aceita até 100 alunos.
 
-## Escopo
+## Persistência e limites conhecidos
 
-Este é um projeto educacional de terminal. Não possui banco de dados, interface gráfica, autenticação, múltiplos usuários ou edição de cadastro. A persistência binária atende ao escopo local e não substitui um banco de dados para uso concorrente ou distribuído.
+Os registros são armazenados em data/alunos.dat, criado automaticamente. O arquivo binário possui assinatura e número de versão para detectar formatos desconhecidos ou corrompidos. Os dados são escritos primeiro em um arquivo temporário e depois substituem o arquivo anterior.
+
+O formato binário grava a representação da estrutura C e, portanto, destina-se à execução local com a mesma compilação, arquitetura e ABI. Não é um formato de intercâmbio entre sistemas diferentes. O arquivo de dados fica fora do Git por meio do .gitignore.
+
+A aplicação é um projeto educacional de terminal. Não possui banco de dados, interface gráfica, autenticação, múltiplos usuários, edição de cadastro ou sincronização concorrente. A persistência local atende ao escopo proposto e não substitui um banco de dados para uso concorrente ou distribuído.
+
+Para iniciar com uma base vazia, feche a aplicação e apague data/alunos.dat.
 
 ## Autor
 
