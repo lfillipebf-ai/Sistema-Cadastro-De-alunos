@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 APP="$(realpath "$1")"
 TEMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEMP_DIR"' EXIT
@@ -24,6 +25,13 @@ grep -q "Bruno Lima" <<<"$OUTPUT"
 
 OUTPUT="$(printf '1\n-1\nNome Invalido\ninvalido@example.com\n8\n8\n0\n' | "$APP")"
 grep -q "Cadastro nao realizado" <<<"$OUTPUT"
+
+OUTPUT="$(printf '1\n2002\nDuplicado\nduplicado@example.com\n8\n8\n0\n' | "$APP")"
+grep -q "Ja existe um aluno com essa matricula" <<<"$OUTPUT"
+
+OUTPUT="$(printf '9\nabc\n0\n' | "$APP")"
+grep -q "Opcao invalida" <<<"$OUTPUT"
+grep -q "Digite um numero inteiro valido" <<<"$OUTPUT"
 
 MAX_NAME="$(printf '%59s' '' | tr ' ' 'A')"
 MAX_EMAIL="$(printf '%87s' '' | tr ' ' 'a')@example.com"
